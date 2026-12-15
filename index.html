@@ -167,13 +167,13 @@
     function waTermin(i) {
       let t = termine[i];
       let txt = `🚗 *Spontane Fahrstunde frei!*\n📅 ${t.zeit}\n👨‍🏫 ${t.lehrer}\n🚘 ${t.klasse}\n📍 ${t.ort || "Fahrschule"}\n\nWer zuerst bucht, fährt!`;
-      window.open("https://wa.me" + encodeURIComponent(txt), "_blank");
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
     }
 
     function waPruefung(i) {
       let p = pruef[i];
       let txt = `🎯 *Prüfungserinnerung!*\nHallo ${p.name}, denk an deinen Termin:\n📌 ${p.art}\n📅 ${p.zeit}\n📍 ${p.ort}\n\n✅ Checkliste:\n• Ausweis/Reisepass einpacken\n• 15 Min. früher da sein\n• Ggf. Brille nicht vergessen\n\nViel Erfolg! 🍀`;
-      window.open("https://wa.me" + encodeURIComponent(txt), "_blank");
+      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
     }
 
     function render() {
