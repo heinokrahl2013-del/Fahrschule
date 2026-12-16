@@ -1,273 +1,403 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DriveSlot – Fahrschul-App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveSlot – Fahrschul-Alltag einfach gelöst</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
-    .topbar { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 22px 16px 34px; text-align: center; }
-    .topbar h1 { font-size: 22px; }
-    .topbar p { color: #cbd5e1; font-size: 13px; margin-top: 4px; }
-    .container { max-width: 700px; margin: -20px auto 0; padding: 0 14px; }
-    .nav { display: flex; flex-wrap: wrap; background: #fff; padding: 6px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); margin-bottom: 18px; gap: 5px; }
-    .nav-btn { flex: 1; min-width: 110px; padding: 10px 6px; border: none; background: transparent; color: #64748b; font-weight: 600; font-size: 13px; border-radius: 8px; cursor: pointer; }
-    .nav-btn.aktiv { background: #2563eb; color: #fff; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat { background: #fff; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
-    .stat-w { font-size: 20px; font-weight: 800; }
-    .stat-w.g { color: #10b981; }
-    .stat-l { font-size: 11px; color: #64748b; }
-    .karte { background: #fff; padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
-    .karte h2, .karte h3 { font-size: 16px; margin-bottom: 12px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .fg { margin-bottom: 10px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    input, select { width: 100%; padding: 9px 11px; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 14px; background: #f8fafc; }
-    .btn { width: 100%; padding: 10px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 6px; }
-    .b-blau { background: #2563eb; color: #fff; }
-    .b-gruen { background: #10b981; color: #fff; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 20px 16px; text-align: center; }
+    header h1 { margin: 0; font-size: 24px; letter-spacing: 0.5px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: #fff; padding: 12px 8px; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .stat strong { display: block; font-size: 20px; color: #1e3a8a; }
+    .stat.ums strong { color: #16a34a; }
+    .stat span { font-size: 11px; color: #64748b; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab { padding: 10px 4px; border: none; border-radius: 10px; background: #e2e8f0; color: #334155; font-weight: 600; font-size: 11px; cursor: pointer; text-align: center; }
+    .tab.aktiv { background: #1e3a8a; color: #fff; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin: 10px 0 4px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 14px; background: #f8fafc; }
+    .btn { width: 100%; padding: 11px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
+    .b-blau { background: #1e3a8a; color: #fff; }
+    .b-gruen { background: #16a34a; color: #fff; }
     .b-wa { background: #22c55e; color: #fff; }
-    .b-lila { background: #7c3aed; color: #fff; }
-    .b-gelb { background: #f59e0b; color: #fff; }
-    .b-storno { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; font-size: 13px; }
-    .b-del { background: transparent; color: #64748b; font-size: 12px; padding: 5px; }
-    .item { background: #fff; border: 1.5px solid #e2e8f0; border-left: 5px solid #2563eb; border-radius: 10px; padding: 13px; margin-bottom: 10px; }
-    .item.geb { background: #f0fdf4; border-left-color: #10b981; }
-    .item.prf { background: #faf5ff; border-left-color: #7c3aed; }
-    .krank { background: #fffbeb; border: 1px solid #fde68a; border-left: 5px solid #f59e0b; border-radius: 8px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #dbeafe; color: #1e40af; }
+    .b-storno { background: #ef4444; color: #fff; }
+    .b-del { background: #f1f5f9; color: #64748b; font-size: 12px; padding: 7px; margin-top: 6px; }
+    .item { border: 1px solid #e2e8f0; border-left: 4px solid #1e3a8a; border-radius: 10px; padding: 12px; margin-top: 10px; background: #f8fafc; }
+    .item.geb { border-left-color: #16a34a; background: #f0fdf4; }
+    .item.prf { border-left-color: #8b5cf6; }
+    .meta { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #dbeafe; color: #1e40af; }
     .badge.g { background: #dcfce7; color: #166534; }
     .badge.l { background: #ede9fe; color: #5b21b6; }
-    .meta { font-size: 13px; color: #64748b; margin-top: 4px; }
-    .info { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 6px 9px; border-radius: 6px; font-size: 12px; margin-top: 6px; }
+    .badge.o { background: #fef3c7; color: #92400e; }
+    .info { background: #fef3c7; color: #92400e; padding: 7px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; }
+    .krank { display: flex; justify-content: space-between; align-items: center; padding: 9px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; margin-top: 8px; font-size: 13px; }
     .zeile { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .min-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+    .min-btn { padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .arten-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 4px; }
+    .art-check { display: flex; align-items: center; gap: 6px; font-size: 12px; background: #f8fafc; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; margin: 0; font-weight: 500; }
+    .art-check input { width: auto; margin: 0; }
+    canvas.pad { width: 100%; height: 115px; border: 2px dashed #94a3b8; border-radius: 10px; background: #fff; touch-action: none; cursor: crosshair; display: block; }
+    .sig-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .sig-box { font-size: 11px; color: #475569; }
+    .sig-img { max-height: 48px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; display: block; margin-top: 2px; padding: 2px; }
+    @media print {
+      header, .stats, .tabs, #v-lehrer, #v-pruefung, #v-schueler, #v-liste, #nw-form-card, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .item { break-inside: avoid; border: 1px solid #94a3b8; }
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <h1>🚗 DriveSlot Fahrschul-App</h1>
-    <p>Lückenfüller • Theorie-Abmeldung • DEKRA/TÜV-Prüfungserinnerung</p>
+<header>
+  <h1>🚗 DriveSlot</h1>
+  <p>Lückenfüller • Nachweise • Prüfungen • Warteliste</p>
+</header>
+<div class="container">
+  <div class="stats">
+    <div class="stat"><strong id="s-frei">0</strong><span>Freie Stunden</span></div>
+    <div class="stat"><strong id="s-geb">0</strong><span>Neu besetzt</span></div>
+    <div class="stat ums"><strong id="s-ums">0 €</strong><span>Geretteter Umsatz</span></div>
   </div>
-  <div class="container">
-    <div class="nav">
-      <button id="t-lehrer" class="nav-btn aktiv" onclick="tab('lehrer')">👨‍🏫 Fahrlehrer</button>
-      <button id="t-pruefung" class="nav-btn" onclick="tab('pruefung')">🎯 Prüfungen</button>
-      <button id="t-schueler" class="nav-btn" onclick="tab('schueler')">🎓 Fahrschüler</button>
-      <button id="t-liste" class="nav-btn" onclick="tab('liste')">📲 Warteliste</button>
+  <div class="tabs">
+    <button id="t-lehrer" class="tab aktiv" onclick="tab('lehrer')">👨‍🏫 Lehrer</button>
+    <button id="t-nachweis" class="tab" onclick="tab('nachweis')">✍️ Nachweis</button>
+    <button id="t-pruefung" class="tab" onclick="tab('pruefung')">🎯 Prüfung</button>
+    <button id="t-schueler" class="tab" onclick="tab('schueler')">🎓 Schüler</button>
+    <button id="t-liste" class="tab" onclick="tab('liste')">📋 Warteliste</button>
+  </div>
+  <div id="v-lehrer">
+    <div class="card">
+      <h2>🏥 Theorie-Abmeldungen <span class="badge o" id="k-anz">0</span></h2>
+      <div id="l-krank"></div>
     </div>
+    <div class="card">
+      <h2>➕ Freie Fahrstunde melden</h2>
+      <label>Fahrlehrer</label><input id="in-lehrer" placeholder="z. B. Andreas" />
+      <label>Datum & Uhrzeit</label><input id="in-zeit" placeholder="z. B. Morgen, 15:30 Uhr" />
+      <label>Führerscheinklasse</label>
+      <select id="in-klasse">
+        <option>Klasse B – Schaltung</option>
+        <option>Klasse B – Automatik</option>
+        <option>Klasse B197</option>
+        <option>Klasse A / A2 / A1</option>
+        <option>Klasse BE</option>
+        <option>Klasse C / CE (LKW)</option>
+      </select>
+      <label>Treffpunkt</label><input id="in-ort" placeholder="z. B. Fahrschule Büro" />
+      <button class="btn b-blau" onclick="addTermin()">Freie Stunde einstellen</button>
+    </div>
+    <div class="card">
+      <h2>📅 Aktuelle Lückenfüller-Stunden</h2>
+      <div id="l-lehrer"></div>
+    </div>
+  </div>
 
-    <div id="v-lehrer">
-      <div class="stats">
-        <div class="stat"><div class="stat-w" id="s-frei">0</div><div class="stat-l">Freie Stunden</div></div>
-        <div class="stat"><div class="stat-w g" id="s-geb">0</div><div class="stat-l">Neu besetzt</div></div>
-        <div class="stat"><div class="stat-w g" id="s-ums">0 €</div><div class="stat-l">Geretteter Umsatz</div></div>
+  <div id="v-nachweis" style="display:none;">
+    <div class="card" id="nw-form-card">
+      <h2>✍️ Ausbildungsnachweis (inkl. LKW / Amt)</h2>
+      <div class="grid-2">
+        <div><label>Name des Fahrschülers</label><input id="nw-schueler" placeholder="z. B. Max Mustermann" /></div>
+        <div><label>Fahrlehrer</label><input id="nw-lehrer" placeholder="z. B. Andreas" /></div>
       </div>
-      <div class="karte"><h3>🤒 Theorie-Abmeldungen (<span id="k-anz">0</span>)</h3><div id="l-krank"></div></div>
-      <div class="karte">
-        <h2>➕ Freie Fahrstunde melden</h2>
-        <div class="grid">
-          <div class="fg"><label>Fahrlehrer</label><input id="in-lehrer" placeholder="z. B. Max Mustermann"></div>
-          <div class="fg"><label>Datum & Uhrzeit</label><input id="in-zeit" placeholder="z. B. Morgen, 14:00 Uhr"></div>
-        </div>
-        <div class="grid">
-          <div class="fg">
-            <label>Führerscheinklasse</label>
-            <select id="in-klasse">
-              <optgroup label="Pkw"><option>Klasse B – Schaltung</option><option>Klasse B – Automatik</option><option>Klasse B197</option><option>Klasse BE</option><option>Klasse B96</option></optgroup>
-              <optgroup label="Zweirad"><option>Klasse AM</option><option>Klasse A1</option><option>Klasse A2</option><option>Klasse A</option><option>Klasse B196</option></optgroup>
-              <optgroup label="Lkw (C)"><option>Klasse C1</option><option>Klasse C1E</option><option>Klasse C</option><option>Klasse CE</option></optgroup>
-              <optgroup label="Bus (D)"><option>Klasse D1</option><option>Klasse D1E</option><option>Klasse D</option><option>Klasse DE</option></optgroup>
-              <optgroup label="Traktor"><option>Klasse L</option><option>Klasse T</option></optgroup>
-            </select>
-          </div>
-          <div class="fg"><label>Treffpunkt</label><input id="in-ort" placeholder="z. B. Fahrschule"></div>
-        </div>
-        <button class="btn b-blau" onclick="addTermin()">🚀 Freie Stunde veröffentlichen</button>
-      </div>
-      <div class="karte"><h3>📋 Aktuelle Fahrstunden</h3><div id="l-lehrer"></div></div>
-    </div>
-
-    <div id="v-pruefung" style="display:none;">
-      <div class="karte">
-        <h2>🎯 Prüfungstermin & Erinnerung anlegen</h2>
-        <div class="grid">
-          <div class="fg"><label>Fahrschüler Name</label><input id="p-name" placeholder="z. B. Lukas Weber"></div>
-          <div class="fg"><label>WhatsApp-Nummer</label><input id="p-tel" placeholder="z. B. 0171 1234567"></div>
-        </div>
-        <div class="grid">
-          <div class="fg"><label>Prüfungsart</label><select id="p-art"><option>📝 Theorieprüfung (DEKRA / TÜV)</option><option>🚘 Praktische Prüfung</option></select></div>
-          <div class="fg"><label>Datum & Uhrzeit</label><input id="p-zeit" placeholder="z. B. Freitag, 09:30 Uhr"></div>
-        </div>
-        <div class="fg"><label>Prüfungsort</label><input id="p-ort" placeholder="z. B. DEKRA Prüfstelle"></div>
-        <button class="btn b-lila" onclick="addPruefung()">🎯 Prüfungstermin speichern</button>
-      </div>
-      <div class="karte"><h3>📅 Geplante Prüfungen</h3><div id="l-pruefung"></div></div>
-    </div>
-    <div id="v-schueler" style="display:none;">
-      <div class="karte"><h2>🎓 Freie Fahrstunden buchen</h2><div id="l-schueler"></div></div>
-      <div class="karte">
-        <h2>🤒 Vom Theorie-Unterricht abmelden</h2>
-        <div class="grid">
-          <div class="fg"><label>Dein Name</label><input id="k-name" placeholder="z. B. Sarah Meyer"></div>
-          <div class="fg"><label>Welcher Termin?</label><input id="k-termin" placeholder="z. B. Heute, 18:00 Uhr"></div>
-        </div>
-        <div class="fg"><label>Grund</label><select id="k-grund"><option>🤒 Krank / Erkältet</option><option>💼 Arbeit / Schule</option><option>🚗 Privater Termin</option></select></div>
-        <button class="btn b-gelb" onclick="addKrank()">📩 Absage an Fahrschule senden</button>
-      </div>
-    </div>
-<div id="v-liste" style="display:none;">
-      <div class="karte">
-        <h2>📲 Warteliste (QR-Code Anmeldung)</h2>
-        <div class="grid">
-          <div class="fg"><label>Name</label><input id="w-name" placeholder="Vor- & Nachname"></div>
-          <div class="fg"><label>Handynummer</label><input id="w-tel" placeholder="0171 1234567"></div>
-        </div>
-        <div class="fg">
+      <div class="grid-2">
+        <div>
           <label>Führerscheinklasse</label>
-          <select id="w-klasse">
-            <option>Klasse B – Schaltung</option><option>Klasse B – Automatik</option><option>Klasse B197</option>
-            <option>Klasse BE</option><option>Klasse B96</option><option>Klasse AM</option><option>Klasse A1</option>
-            <option>Klasse A2</option><option>Klasse A</option><option>Klasse B196</option><option>Klasse C1</option>
-            <option>Klasse C1E</option><option>Klasse C</option><option>Klasse CE</option><option>Klasse D1</option>
-            <option>Klasse D1E</option><option>Klasse D</option><option>Klasse DE</option><option>Klasse L</option><option>Klasse T</option>
+          <select id="nw-klasse">
+            <option>Klasse C / CE (LKW – Amt)</option>
+            <option>Klasse B – Schaltung</option>
+            <option>Klasse B – Automatik</option>
+            <option>Klasse BE</option>
+            <option>Klasse A / A2 / A1</option>
           </select>
         </div>
-        <button class="btn b-blau" onclick="addWarte()">✅ In Warteliste eintragen</button>
+        <div><label>Datum</label><input id="nw-datum" type="date" /></div>
       </div>
-      <div class="karte"><h3>👥 Registrierte Schüler (<span id="w-anz">0</span>)</h3><div id="l-warte"></div></div>
+      <div class="grid-2">
+        <div><label>Startzeit</label><input id="nw-start" type="time" value="08:00" onchange="calcZeit()" /></div>
+        <div><label>Endzeit</label><input id="nw-ende" type="time" value="11:00" onchange="calcZeit()" /></div>
+      </div>
+      <label>Dauer in Minuten (Schnellwahl oder frei eingeben)</label>
+      <div class="min-btns">
+        <button type="button" class="min-btn" onclick="setMin(45)">45 Min (1x)</button>
+        <button type="button" class="min-btn" onclick="setMin(90)">90 Min (2x)</button>
+        <button type="button" class="min-btn" onclick="setMin(180)">180 Min (4x)</button>
+        <button type="button" class="min-btn" onclick="setMin(270)">270 Min (6x)</button>
+      </div>
+      <input id="nw-min" type="number" value="180" />
+      <label>Art der Fahrt (mehrere kombinierbar)</label>
+      <div class="arten-grid">
+        <label class="art-check"><input type="checkbox" name="nw-art" value="Übungsfahrt" checked /> Übungsfahrt</label>
+        <label class="art-check"><input type="checkbox" name="nw-art" value="Überlandfahrt" /> Überlandfahrt</label>
+        <label class="art-check"><input type="checkbox" name="nw-art" value="Autobahnfahrt" /> Autobahnfahrt</label>
+        <label class="art-check"><input type="checkbox" name="nw-art" value="Beleuchtungsfahrt" /> Nachtfahrt</label>
+      </div>
+      <label>Bemerkung (z. B. Bildungsgutschein / Verlängerung)</label>
+      <input id="nw-notiz" placeholder="z. B. Bildungsgutschein Amt / spontan verlängert" />
+      <label>1. Unterschrift Fahrschüler</label>
+      <canvas id="sig-schueler" class="pad" width="600" height="115"></canvas>
+      <button type="button" class="btn b-del" onclick="clearPad('schueler')">🔄 Schüler-Unterschrift löschen</button>
+      <label>2. Unterschrift Fahrlehrer (Pflicht fürs Amt)</label>
+      <canvas id="sig-lehrer" class="pad" width="600" height="115"></canvas>
+      <button type="button" class="btn b-del" onclick="clearPad('lehrer')">🔄 Fahrlehrer-Unterschrift löschen</button>
+      <button class="btn b-gruen" onclick="saveNachweis()">✅ Nachweis speichern & ans Büro senden</button>
+    </div>
+    <div class="card">
+      <h2>🏢 Büro-Übersicht & PDF-Druck <span class="badge g" id="nw-anz">0</span></h2>
+      <button type="button" class="btn b-blau no-print" onclick="window.print()">🖨️ Alle Nachweise als PDF drucken / speichern</button>
+      <div id="l-nachweise"></div>
     </div>
   </div>
 
+  <div id="v-pruefung" style="display:none;">
+    <div class="card">
+      <h2>🎯 Prüfungstermin eintragen</h2>
+      <label>Name des Fahrschülers</label><input id="p-name" placeholder="z. B. Lisa Weber" />
+      <label>Handynummer</label><input id="p-tel" placeholder="z. B. 0172 1234567" />
+      <label>Prüfungsart</label>
+      <select id="p-art"><option>Praktische Prüfung</option><option>Theoretische Prüfung</option></select>
+      <label>Datum & Uhrzeit</label><input id="p-zeit" placeholder="z. B. Freitag, 09:30 Uhr" />
+      <label>Treffpunkt / Prüfort</label><input id="p-ort" placeholder="z. B. DEKRA Prüfstelle" />
+      <button class="btn b-blau" onclick="addPruefung()">Prüfung speichern</button>
+    </div>
+    <div class="card"><h2>📋 Anstehende Prüfungen</h2><div id="l-pruefung"></div></div>
+  </div>
+
+  <div id="v-schueler" style="display:none;">
+    <div class="card"><h2>⚡ Spontane freie Fahrstunden</h2><div id="l-schueler"></div></div>
+    <div class="card">
+      <h2>🏥 Vom Theorie-Unterricht abmelden</h2>
+      <label>Dein Name</label><input id="k-name" placeholder="Vor- und Nachname" />
+      <label>Welcher Termin?</label><input id="k-termin" placeholder="z. B. Heute, 18:00 Uhr" />
+      <label>Grund</label>
+      <select id="k-grund">
+        <option>Krankheit / Unwohlsein</option>
+        <option>Schule / Arbeit / Praktikum</option>
+        <option>Privater Notfall</option>
+      </select>
+      <button class="btn b-blau" onclick="addKrank()">Abmeldung an Fahrlehrer senden</button>
+    </div>
+  </div>
+
+  <div id="v-liste" style="display:none;">
+    <div class="card">
+      <h2>📲 Auf die Warteliste eintragen</h2>
+      <label>Dein Name</label><input id="w-name" placeholder="Vor- und Nachname" />
+      <label>Deine Handynummer</label><input id="w-tel" placeholder="z. B. 0172 1234567" />
+      <label>Deine Klasse</label>
+      <select id="w-klasse">
+        <option>Klasse B – Schaltung</option>
+        <option>Klasse B – Automatik</option>
+        <option>Klasse B197</option>
+        <option>Klasse A / A2 / A1</option>
+        <option>Klasse BE</option>
+        <option>Klasse C / CE (LKW)</option>
+      </select>
+      <button class="btn b-gruen" onclick="addWarte()">Jetzt auf Warteliste setzen</button>
+    </div>
+    <div class="card"><h2>👥 Eingetragene Schüler <span class="badge" id="w-anz">0</span></h2><div id="l-warte"></div></div>
+  </div>
+</div>
 <script>
-    let termine = JSON.parse(localStorage.getItem("ds_termine")) || [];
-    let warte = JSON.parse(localStorage.getItem("ds_warte")) || [
-      { name: "Anna Schmidt", tel: "0172 9876543", klasse: "Klasse B – Schaltung" },
-      { name: "Leon Becker", tel: "0151 4455667", klasse: "Klasse CE" }
-    ];
-    let krank = JSON.parse(localStorage.getItem("ds_krank")) || [];
-    let pruef = JSON.parse(localStorage.getItem("ds_pruef")) || [];
+  let termine = JSON.parse(localStorage.getItem("ds_termine") || "[]");
+  let warte = JSON.parse(localStorage.getItem("ds_warte") || '[{"name":"Anna Schmidt","tel":"0172 9876543","klasse":"Klasse B – Schaltung"},{"name":"Leon Becker","tel":"0151 4455667","klasse":"Klasse C / CE (LKW)"}]');
+  let krank = JSON.parse(localStorage.getItem("ds_krank") || "[]");
+  let pruef = JSON.parse(localStorage.getItem("ds_pruef") || "[]");
+  let nachweise = JSON.parse(localStorage.getItem("ds_nachweise") || "[]");
 
-    function tab(name) {
-      if (name === "lehrer" || name === "pruefung") {
-        let pin = prompt("🔒 Fahrlehrer-Bereich: Bitte PIN eingeben:");
-        if (pin !== "8492") {
-          alert("❌ Falsche PIN! Zugriff nur für Fahrlehrer.");
-          return;
-        }  
+  document.getElementById("nw-datum").valueAsDate = new Date();
+
+  function tab(name) {
+    if ((name === "lehrer" || name === "pruefung" || name === "nachweis") && !window.pinOk) {
+      let pin = prompt("🔒 Fahrlehrer-Bereich: Bitte PIN eingeben:");
+      if (pin !== "8492") {
+        alert("❌ Falsche PIN! Zugriff nur für Fahrlehrer.");
+        return;
       }
-      ["lehrer", "pruefung", "schueler", "liste"].forEach(t => {
-        document.getElementById("v-" + t).style.display = (t === name) ? "block" : "none";
-        document.getElementById("t-" + t).classList.toggle("aktiv", t === name);
-      });
-      render();
+      window.pinOk = true;
     }
+    ["lehrer", "nachweis", "pruefung", "schueler", "liste"].forEach(t => {
+      document.getElementById("v-" + t).style.display = (t === name) ? "block" : "none";
+      document.getElementById("t-" + t).classList.toggle("aktiv", t === name);
+    });
+    render();
+  }
 
-    function waTermin(i) {
-      let t = termine[i];
-      let txt = `🚗 *Spontane Fahrstunde frei!*\n📅 ${t.zeit}\n👨‍🏫 ${t.lehrer}\n🚘 ${t.klasse}\n📍 ${t.ort || "Fahrschule"}\n\nWer zuerst bucht, fährt!`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  const pads = {};
+  function initPad(key, id) {
+    const canvas = document.getElementById(id);
+    const ctx = canvas.getContext("2d");
+    ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0f172a";
+    pads[key] = { canvas, ctx, malen: false, signed: false };
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
     }
+    const start = (e) => { pads[key].malen = true; pads[key].signed = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = (e) => { if (!pads[key].malen) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
+    const stop = () => { pads[key].malen = false; };
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", stop);
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    canvas.addEventListener("touchend", stop);
+  }
+  initPad("schueler", "sig-schueler");
+  initPad("lehrer", "sig-lehrer");
 
-    function waPruefung(i) {
-      let p = pruef[i];
-      let txt = `🎯 *Prüfungserinnerung!*\nHallo ${p.name}, denk an deinen Termin:\n📌 ${p.art}\n📅 ${p.zeit}\n📍 ${p.ort}\n\n✅ Checkliste:\n• Ausweis/Reisepass einpacken\n• 15 Min. früher da sein\n• Ggf. Brille nicht vergessen\n\nViel Erfolg! 🍀`;
-      window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-    }
+  function clearPad(k) { pads[k].ctx.clearRect(0, 0, pads[k].canvas.width, pads[k].canvas.height); pads[k].signed = false; }
+  function setMin(m) { document.getElementById("nw-min").value = m; }
+  function calcZeit() {
+    let s = document.getElementById("nw-start").value, e = document.getElementById("nw-ende").value;
+    if (!s || !e) return;
+    let [sh, sm] = s.split(":").map(Number), [eh, em] = e.split(":").map(Number);
+    let d = (eh * 60 + em) - (sh * 60 + sm);
+    if (d > 0) document.getElementById("nw-min").value = d;
+  }
 
-    function render() {
-      localStorage.setItem("ds_termine", JSON.stringify(termine));
-      localStorage.setItem("ds_warte", JSON.stringify(warte));
-      localStorage.setItem("ds_krank", JSON.stringify(krank));
-      localStorage.setItem("ds_pruef", JSON.stringify(pruef));
+  function saveNachweis() {
+    let schueler = document.getElementById("nw-schueler").value.trim();
+    let lehrer = document.getElementById("nw-lehrer").value.trim() || "Andreas";
+    let klasse = document.getElementById("nw-klasse").value;
+    let datum = document.getElementById("nw-datum").value;
+    let start = document.getElementById("nw-start").value;
+    let ende = document.getElementById("nw-ende").value;
+    let min = parseInt(document.getElementById("nw-min").value, 10);
+    let notiz = document.getElementById("nw-notiz").value.trim();
+    let arten = Array.from(document.querySelectorAll("input[name='nw-art']:checked")).map(c => c.value);
+    if (!schueler || !min || min <= 0) return alert("Bitte Schülername und Minuten eingeben!");
+    if (!arten.length) return alert("Bitte mindestens eine Fahrtart auswählen!");
+    if (!pads.schueler.signed || !pads.lehrer.signed) return alert("Bitte beide Unterschriften leisten!");
+    let einheiten = (min / 45).toFixed(1).replace(".0", "");
+    nachweise.unshift({ schueler, lehrer, klasse, datum, start, ende, min, einheiten, arten: arten.join(" + "), notiz, sigSchueler: pads.schueler.canvas.toDataURL(), sigLehrer: pads.lehrer.canvas.toDataURL(), abgerechnet: false });
+    document.getElementById("nw-schueler").value = ""; document.getElementById("nw-notiz").value = "";
+    clearPad("schueler"); clearPad("lehrer");
+    alert("✅ Nachweis gespeichert und fürs Büro bereit!"); render();
+  }
+  function toggleAbgerechnet(i) { nachweise[i].abgerechnet = !nachweise[i].abgerechnet; render(); }
+  function delNachweis(i) { nachweise.splice(i, 1); render(); }
 
-      let geb = termine.filter(t => t.gebucht).length;
-      document.getElementById("s-frei").innerText = termine.length - geb;
-      document.getElementById("s-geb").innerText = geb;
-      document.getElementById("s-ums").innerText = (geb * 120) + " €";
+  function waTermin(i) {
+    let t = termine[i];
+    let txt = "🚗 *Spontane Fahrstunde frei!*\n📅 " + t.zeit + "\n👨‍🏫 " + t.lehrer + "\n🚘 " + t.klasse + "\n📍 " + (t.ort || "Fahrschule") + "\n\nWer zuerst bucht, fährt!";
+    window.open("https://wa.me" + encodeURIComponent(txt), "_blank");
+  }
+  function waPruefung(i) {
+    let p = pruef[i];
+    let txt = "🎯 *Prüfungserinnerung!*\nHallo " + p.name + ", denk an deinen Termin:\n📌 " + p.art + "\n📅 " + p.zeit + "\n📍 " + p.ort + "\n\nViel Erfolg! 🍀";
+    window.open("https://wa.me" + encodeURIComponent(txt), "_blank");
+  }
 
-      document.getElementById("k-anz").innerText = krank.length;
-      document.getElementById("l-krank").innerHTML = krank.length ? krank.map((k, i) => `
-        <div class="krank"><div><strong>${k.name}</strong> (${k.termin})<div class="meta">${k.grund} • ${k.uhr} Uhr</div></div>
-        <button style="padding:4px 8px;border-radius:6px;border:1px solid #d97706;background:#fff;cursor:pointer;" onclick="delKrank(${i})">✓</button></div>`).join("") : "<p class='meta'>Keine Abmeldungen.</p>";
+  function render() {
+    localStorage.setItem("ds_termine", JSON.stringify(termine));
+    localStorage.setItem("ds_warte", JSON.stringify(warte));
+    localStorage.setItem("ds_krank", JSON.stringify(krank));
+    localStorage.setItem("ds_pruef", JSON.stringify(pruef));
+    localStorage.setItem("ds_nachweise", JSON.stringify(nachweise));
 
-      document.getElementById("l-pruefung").innerHTML = pruef.length ? pruef.map((p, i) => `
-        <div class="item prf"><div style="display:flex;justify-content:space-between;"><strong>${p.name}</strong><span class="badge l">${p.art}</span></div>
-        <div class="meta">📅 ${p.zeit} • 📍 ${p.ort} • 📞 ${p.tel}</div>
-        <button class="btn b-wa" onclick="waPruefung(${i})">📲 WhatsApp-Erinnerung & Checkliste senden</button>
-        <button class="btn b-del" onclick="delPruefung(${i})">🗑️ Entfernen</button></div>`).join("") : "<p class='meta'>Noch keine Prüfungen eingetragen.</p>";
+    let geb = termine.filter(t => t.gebucht).length;
+    document.getElementById("s-frei").innerText = termine.length - geb;
+    document.getElementById("s-geb").innerText = geb;
+    document.getElementById("s-ums").innerText = (geb * 120) + " €";
 
-      document.getElementById("l-lehrer").innerHTML = termine.length ? termine.map((t, i) => {
-        let anz = warte.filter(s => s.klasse === t.klasse).length;
-        let info = t.storno ? `<div class="info">⚠️ ${t.storno}</div>` : "";
-        let akt = t.gebucht ? `<div style="margin-top:8px;font-size:13px;color:#166534;"><strong>🔒 Gebucht:</strong> ${t.schueler} (${t.tel})</div>`
-          : `${info}<button class="btn b-wa" onclick="waTermin(${i})">📲 WhatsApp an ${anz} passende Schüler senden</button>`;
-        return `<div class="item ${t.gebucht ? 'geb' : ''}"><div style="display:flex;justify-content:space-between;"><strong>${t.zeit}</strong><span class="badge ${t.gebucht ? 'g' : ''}">${t.gebucht ? 'Gebucht' : 'Frei'}</span></div>
-          <div class="meta">👨‍🏫 ${t.lehrer} • 🚘 ${t.klasse} • 📍 ${t.ort || 'Fahrschule'}</div>${akt}
-          <button class="btn b-del" onclick="delTermin(${i})">🗑️ Entfernen</button></div>`;
-      }).join("") : "<p class='meta'>Keine freien Stunden eingetragen.</p>";
+    document.getElementById("k-anz").innerText = krank.length;
+    document.getElementById("l-krank").innerHTML = krank.length ? krank.map((k, i) => `<div class="krank"><div><strong>${k.name}</strong> (${k.termin})<div class="meta">${k.grund} • ${k.uhr} Uhr</div></div><button style="padding:4px 8px;border-radius:6px;border:1px solid #d97706;background:#fff;cursor:pointer;" onclick="delKrank(${i})">✓</button></div>`).join("") : "<p class='meta'>Keine Abmeldungen.</p>";
 
-      document.getElementById("l-schueler").innerHTML = termine.length ? termine.map((t, i) => {
-        let akt = t.gebucht ? `<button class="btn b-storno" onclick="stornoTermin(${i})">⚠️ Eigene Buchung doch absagen</button>`
-          : `<button class="btn b-gruen" onclick="buchenTermin(${i})">✅ Stunde jetzt verbindlich buchen</button>`;
-        return `<div class="item ${t.gebucht ? 'geb' : ''}"><div style="display:flex;justify-content:space-between;"><strong>${t.zeit}</strong><span class="badge ${t.gebucht ? 'g' : ''}">${t.gebucht ? 'Vergeben' : 'Frei'}</span></div>
-          <div class="meta">👨‍🏫 ${t.lehrer} • 🚘 ${t.klasse} • 📍 ${t.ort || 'Fahrschule'}</div>${akt}</div>`;
+    document.getElementById("nw-anz").innerText = nachweise.length;
+    document.getElementById("l-nachweise").innerHTML = nachweise.length ? nachweise.map((n, i) => `
+      <div class="item ${n.abgerechnet ? 'geb' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${n.schueler} • ${n.klasse}</strong>
+          <span class="badge ${n.abgerechnet ? 'g' : 'o'}">${n.abgerechnet ? '✓ Abgerechnet' : 'Offen für Büro/Amt'}</span>
+        </div>
+        <div class="meta">📅 ${n.datum} (${n.start}–${n.ende} Uhr = <strong>${n.min} Min / ${n.einheiten} Std.</strong>) • 👨‍🏫 ${n.lehrer}</div>
+        <div class="meta">🚘 ${n.arten}</div>
+        ${n.notiz ? `<div class="info">📝 ${n.notiz}</div>` : ""}
+        <div class="sig-row">
+          <div class="sig-box">Schüler:<img class="sig-img" src="${n.sigSchueler}" /></div>
+          <div class="sig-box">Fahrlehrer:<img class="sig-img" src="${n.sigLehrer}" /></div>
+        </div>
+        <button class="btn no-print ${n.abgerechnet ? 'b-del' : 'b-blau'}" onclick="toggleAbgerechnet(${i})">${n.abgerechnet ? '↩️ Wieder auf Offen setzen' : '💶 Im Büro als abgerechnet markieren'}</button>
+        <button class="btn b-del no-print" onclick="delNachweis(${i})">🗑️ Entfernen</button>
+      </div>`).join("") : "<p class='meta'>Noch keine unterschriebenen Nachweise vorhanden.</p>";
+
+    document.getElementById("l-pruefung").innerHTML = pruef.length ? pruef.map((p, i) => `<div class="item prf"><div style="display:flex;justify-content:space-between;"><strong>${p.name}</strong><span class="badge l">${p.art}</span></div><div class="meta">📅 ${p.zeit} • 📍 ${p.ort} • 📞 ${p.tel}</div><button class="btn b-wa" onclick="waPruefung(${i})">📲 WhatsApp-Erinnerung senden</button><button class="btn b-del" onclick="delPruefung(${i})">🗑️ Entfernen</button></div>`).join("") : "<p class='meta'>Noch keine Prüfungen eingetragen.</p>";
+
+    document.getElementById("l-lehrer").innerHTML = termine.length ? termine.map((t, i) => {
+      let anz = warte.filter(s => s.klasse === t.klasse).length;
+      let info = t.storno ? `<div class="info">⚠️ ${t.storno}</div>` : "";
+      let akt = t.gebucht ? `<div style="margin-top:8px;font-size:13px;color:#166534;"><strong>🔒 Gebucht:</strong> ${t.schueler} (${t.tel})</div>` : `${info}<button class="btn b-wa" onclick="waTermin(${i})">📲 WhatsApp an ${anz} passende Schüler senden</button>`;
+      return `<div class="item ${t.gebucht ? 'geb' : ''}"><div style="display:flex;justify-content:space-between;"><strong>${t.zeit}</strong><span class="badge ${t.gebucht ? 'g' : ''}">${t.gebucht ? 'Gebucht' : 'Frei'}</span></div><div class="meta">👨‍🏫 ${t.lehrer} • 🚘 ${t.klasse} • 📍 ${t.ort || 'Fahrschule'}</div>${akt}<button class="btn b-del" onclick="delTermin(${i})">🗑️ Entfernen</button></div>`;
+    }).join("") : "<p class='meta'>Keine freien Stunden eingetragen.</p>";
+
+    document.getElementById("l-schueler").innerHTML = termine.length ? termine.map((t, i) => {
+      let akt = t.gebucht ? `<button class="btn b-storno" onclick="stornoTermin(${i})">⚠️ Eigene Buchung doch absagen</button>` : `<button class="btn b-gruen" onclick="buchenTermin(${i})">✅ Stunde jetzt verbindlich buchen</button>`;
+      return `<div class="item ${t.gebucht ? 'geb' : ''}"><div style="display:flex;justify-content:space-between;"><strong>${t.zeit}</strong><span class="badge ${t.gebucht ? 'g' : ''}">${t.gebucht ? 'Vergeben' : 'Frei'}</span></div><div class="meta">👨‍🏫 ${t.lehrer} • 🚘 ${t.klasse} • 📍 ${t.ort || 'Fahrschule'}</div>${akt}</div>`;
       }).join("") : "<p class='meta'>Aktuell keine freien Stunden verfügbar.</p>";
 
-      document.getElementById("w-anz").innerText = warte.length;
-      document.getElementById("l-warte").innerHTML = warte.map((s, i) => `
-        <div class="zeile"><div><strong>${s.name}</strong> (${s.klasse})<div class="meta">📞 ${s.tel}</div></div>
-        <button style="background:none;border:none;color:#ef4444;cursor:pointer;" onclick="delWarte(${i})">Entfernen</button></div>`).join("");
-    }
+    document.getElementById("w-anz").innerText = warte.length;
+    document.getElementById("l-warte").innerHTML = warte.map((s, i) => `<div class="zeile"><div><strong>${s.name}</strong> (${s.klasse})<div class="meta">📞 ${s.tel}</div></div><button style="background:none;border:none;color:#ef4444;cursor:pointer;" onclick="delWarte(${i})">Entfernen</button></div>`).join("");
+  }
 
-    function addTermin() {
-      let lehrer = document.getElementById("in-lehrer").value, zeit = document.getElementById("in-zeit").value;
-      if (!lehrer || !zeit) return alert("Bitte Fahrlehrer und Zeit ausfüllen!");
-      termine.push({ lehrer, zeit, klasse: document.getElementById("in-klasse").value, ort: document.getElementById("in-ort").value, gebucht: false, schueler: "", tel: "", storno: "" });
-      document.getElementById("in-lehrer").value = ""; document.getElementById("in-zeit").value = ""; document.getElementById("in-ort").value = "";
-      render();
-    }
-    function delTermin(i) { termine.splice(i, 1); render(); }
-    function buchenTermin(i) {
-      let name = prompt("Dein Vor- und Nachname:"); if (!name) return;
-      let tel = prompt("Deine Handynummer (für eventuelle Stornierung):"); if (!tel) return;
-      termine[i].gebucht = true; termine[i].schueler = name; termine[i].tel = tel.trim(); termine[i].storno = ""; render();
-    }
-    function stornoTermin(i) {
-      let tel = prompt("Bitte gib deine Handynummer ein, mit der du gebucht hast:"); if (!tel) return;
-      if (tel.trim() !== termine[i].tel) return alert("❌ Handynummer stimmt nicht überein!");
-      let grund = prompt("Grund für die Absage:") || "Kein Grund";
-      let uhr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-      termine[i].storno = `Wieder frei! Abgesagt von ${termine[i].schueler} um ${uhr} Uhr (${grund})`;
-      termine[i].gebucht = false; termine[i].schueler = ""; termine[i].tel = ""; render();
-    }
-    function addPruefung() {
-      let name = document.getElementById("p-name").value, zeit = document.getElementById("p-zeit").value;
-      if (!name || !zeit) return alert("Bitte Name und Zeit ausfüllen!");
-      pruef.push({ name, tel: document.getElementById("p-tel").value, art: document.getElementById("p-art").value, zeit, ort: document.getElementById("p-ort").value || "DEKRA / TÜV" });
-      document.getElementById("p-name").value = ""; document.getElementById("p-tel").value = ""; document.getElementById("p-zeit").value = ""; document.getElementById("p-ort").value = "";
-      render();
-    }
-    function delPruefung(i) { pruef.splice(i, 1); render(); }
-    function addKrank() {
-      let name = document.getElementById("k-name").value, termin = document.getElementById("k-termin").value;
-      if (!name || !termin) return alert("Bitte Name und Termin eintragen!");
-      let uhr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-      krank.push({ name, termin, grund: document.getElementById("k-grund").value, uhr });
-      document.getElementById("k-name").value = ""; document.getElementById("k-termin").value = "";
-      alert("✅ Abmeldung an die Fahrschule gesendet!"); render();
-    }
-    function delKrank(i) { krank.splice(i, 1); render(); }
-    function addWarte() {
-      let name = document.getElementById("w-name").value, tel = document.getElementById("w-tel").value;
-      if (!name || !tel) return alert("Bitte Name und Nummer eingeben!");
-      warte.push({ name, tel, klasse: document.getElementById("w-klasse").value });
-      document.getElementById("w-name").value = ""; document.getElementById("w-tel").value = ""; render();
-    }
-    function delWarte(i) { warte.splice(i, 1); render(); }
+  function addTermin() {
+    let lehrer = document.getElementById("in-lehrer").value, zeit = document.getElementById("in-zeit").value;
+    if (!lehrer || !zeit) return alert("Bitte Fahrlehrer und Zeit ausfüllen!");
+    termine.push({ lehrer, zeit, klasse: document.getElementById("in-klasse").value, ort: document.getElementById("in-ort").value, gebucht: false, schueler: "", tel: "", storno: "" });
+    document.getElementById("in-lehrer").value = ""; document.getElementById("in-zeit").value = ""; document.getElementById("in-ort").value = ""; render();
+  }
+  function delTermin(i) { termine.splice(i, 1); render(); }
+  function buchenTermin(i) {
+    let name = prompt("Dein Vor- und Nachname:"); if (!name) return;
+    let tel = prompt("Deine Handynummer:"); if (!tel) return;
+    termine[i].gebucht = true; termine[i].schueler = name; termine[i].tel = tel.trim(); termine[i].storno = ""; render();
+  }
+  function stornoTermin(i) {
+    let tel = prompt("Deine Handynummer:"); if (!tel) return;
+    if (tel.trim() !== termine[i].tel) return alert("❌ Handynummer stimmt nicht!");
+    let grund = prompt("Grund für die Absage:") || "Kein Grund";
+    let uhr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    termine[i].storno = `Wieder frei! Abgesagt von ${termine[i].schueler} um ${uhr} Uhr (${grund})`;
+    termine[i].gebucht = false; termine[i].schueler = ""; termine[i].tel = ""; render();
+  }
+  function addPruefung() {
+    let name = document.getElementById("p-name").value, zeit = document.getElementById("p-zeit").value;
+    if (!name || !zeit) return alert("Bitte Name und Zeit ausfüllen!");
+    pruef.push({ name, tel: document.getElementById("p-tel").value, art: document.getElementById("p-art").value, zeit, ort: document.getElementById("p-ort").value || "DEKRA / TÜV" });
+    document.getElementById("p-name").value = ""; document.getElementById("p-tel").value = ""; document.getElementById("p-zeit").value = ""; document.getElementById("p-ort").value = ""; render();
+  }
+  function delPruefung(i) { pruef.splice(i, 1); render(); }
+  function addKrank() {
+    let name = document.getElementById("k-name").value, termin = document.getElementById("k-termin").value;
+    if (!name || !termin) return alert("Bitte Name und Termin eintragen!");
+    let uhr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    krank.push({ name, termin, grund: document.getElementById("k-grund").value, uhr });
+    document.getElementById("k-name").value = ""; document.getElementById("k-termin").value = "";
+    alert("✅ Abmeldung gesendet!"); render();
+  }
+  function delKrank(i) { krank.splice(i, 1); render(); }
+  function addWarte() {
+    let name = document.getElementById("w-name").value, tel = document.getElementById("w-tel").value;
+    if (!name || !tel) return alert("Bitte Name und Handynummer eintragen!");
+    warte.push({ name, tel, klasse: document.getElementById("w-klasse").value });
+    document.getElementById("w-name").value = ""; document.getElementById("w-tel").value = "";
+    alert("✅ Auf Warteliste gesetzt!"); render();
+  }
+  function delWarte(i) { warte.splice(i, 1); render(); }
 
-    render();
-  </script>
+  render();
+</script>
 </body>
 </html>
